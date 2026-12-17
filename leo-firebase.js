@@ -41,7 +41,10 @@
   firebase.initializeApp(C.firebase);
   const auth = firebase.auth();
   const fs = firebase.firestore();
-  try { fs.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) {}
+  /* живые обновления через «длинные опросы»: школьные и офисные фильтры (например, ЕСПД) рвут потоковое соединение с базой —
+     тогда сообщения приходили только после обновления страницы. Длинные опросы проходят через такие фильтры */
+  try { fs.settings({ ignoreUndefinedProperties: true, experimentalForceLongPolling: true, merge: true }); }
+  catch (e) { try { fs.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (x) {} }
   // локальная копия базы в браузере: после перезагрузки страницы чаты и сообщения появляются сразу, без ожидания сети
   try { fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
   const FP = firebase.firestore.FieldPath;
